@@ -1,0 +1,43 @@
+<h1 class="fn-page-title">Shopping bag</h1>
+<p class="fn-muted">Items stay on this device. Checkout is not connected, and the stock counts are demo values.</p>
+
+@if (cart.lines().length === 0) {
+  <div class="fn-empty">
+    <p>Your bag is empty.</p>
+    <a class="fn-btn" routerLink="/football-jerseys">Shop football jerseys</a>
+  </div>
+} @else {
+  <div class="fn-cart">
+    <ul class="fn-cart-lines">
+      @for (item of cart.lines(); track item.productId + item.size) {
+        <li>
+          <a class="fn-cart-media" [routerLink]="['/product', item.productId]">
+            @if (imageFor(item.productId, item.imageUrl); as image) {
+              <img [src]="image" [alt]="item.name" referrerpolicy="no-referrer" />
+            } @else {
+              <span class="fn-badge-fallback">{{ initials(item.clubName) }}</span>
+            }
+          </a>
+          <div>
+            <a [routerLink]="['/product', item.productId]">{{ item.name }}</a>
+            <p>Size {{ item.size }} · {{ formatMoney(item.price) }} demo</p>
+            <div class="fn-qty">
+              <button type="button" (click)="change(item.productId, item.size, item.quantity - 1)" [disabled]="item.quantity <= 1" aria-label="Decrease quantity">−</button>
+              <span>{{ item.quantity }}</span>
+              <button type="button" (click)="change(item.productId, item.size, item.quantity + 1)" [disabled]="item.quantity >= maxFor(item.productId, item.size)" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          <div class="fn-cart-end">
+            <strong>{{ formatMoney(item.price * item.quantity) }}</strong>
+            <button type="button" class="fn-text-btn" (click)="cart.remove(item.productId, item.size)">Remove</button>
+          </div>
+        </li>
+      }
+    </ul>
+    <aside class="fn-summary">
+      <p>Subtotal</p>
+      <strong>{{ formatMoney(cart.subtotal()) }}</strong>
+      <p class="fn-muted">Demo total. No payment will be taken.</p>
+    </aside>
+  </div>
+}

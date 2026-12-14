@@ -1,0 +1,71 @@
+<a class="fn-back" routerLink="/matches">All matches</a>
+
+@if (match(); as item) {
+  <article class="fn-match-detail">
+    <p class="fn-kicker">{{ item.competitionName }}</p>
+    <p class="fn-status" [class.is-live]="item.status === 'LIVE'">
+      @if (item.status === 'LIVE') {
+        <span class="fn-live-dot" aria-hidden="true"></span>
+      }
+      {{ statusLabel(item.status) }}
+    </p>
+    <div class="fn-detail-score">
+      <div>
+        @if (item.homeLogo; as homeLogo) {
+          <img [src]="homeLogo" [alt]="item.homeName + ' badge'" referrerpolicy="no-referrer" />
+        } @else {
+          <span class="fn-badge-fallback">{{ initials(item.homeName) }}</span>
+        }
+        <h1>{{ item.homeName }}</h1>
+      </div>
+      <p>
+        @if (item.homeScore === null || item.awayScore === null) {
+          vs
+        } @else {
+          {{ item.homeScore }} – {{ item.awayScore }}
+        }
+      </p>
+      <div>
+        @if (item.awayLogo; as awayLogo) {
+          <img [src]="awayLogo" [alt]="item.awayName + ' badge'" referrerpolicy="no-referrer" />
+        } @else {
+          <span class="fn-badge-fallback">{{ initials(item.awayName) }}</span>
+        }
+        <h1>{{ item.awayName }}</h1>
+      </div>
+    </div>
+    <p>{{ formatKickoff(item.kickoffUtc) }}</p>
+    @if (item.matchday) {
+      <p>{{ item.matchday }}</p>
+    }
+    @if (item.venue) {
+      <p>{{ item.city ? item.venue + ', ' + item.city : item.venue }}</p>
+    }
+    <h2>Goals</h2>
+    @if (item.goals.length === 0) {
+      <p class="fn-muted">No goal details were published for this match.</p>
+    } @else {
+      <ul class="fn-goals">
+        @for (goal of item.goals; track $index) {
+          <li>
+            <span>{{ goal.minute === null ? '–' : goal.minute + "'" }}</span>
+            <span>
+              {{ goal.scorer }}
+              @if (goal.penalty) { (pen) }
+              @if (goal.ownGoal) { (og) }
+            </span>
+            <span>{{ goal.score }}</span>
+          </li>
+        }
+      </ul>
+    }
+    <p class="fn-muted">Score data from OpenLigaDB. This page does not invent a result when the feed has none.</p>
+  </article>
+} @else if (status() === 'loading' || status() === 'idle') {
+  <p class="fn-inline-status" role="status">Loading match…</p>
+} @else {
+  <div class="fn-empty">
+    <p>This match is not in the current score feed.</p>
+    <a class="fn-btn" routerLink="/matches">View all matches</a>
+  </div>
+}

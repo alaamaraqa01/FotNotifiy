@@ -1,0 +1,43 @@
+<section class="fn-hero">
+  <p class="fn-kicker">New in</p>
+  <h1>The football edit</h1>
+  <p>Club jerseys, shown with real kit artwork and a scoreboard of real match results.</p>
+  <a class="fn-btn" routerLink="/football-jerseys">Shop football jerseys</a>
+</section>
+
+<section class="fn-block" aria-labelledby="club-heading">
+  <div class="fn-block-head">
+    <h2 id="club-heading">Shop by club</h2>
+  </div>
+  <div class="fn-club-row">
+    @for (club of clubs; track club.key) {
+      <a [routerLink]="['/football-jerseys']" [queryParams]="{ club: club.key }">
+        @if (badgeFor(club.key); as badge) {
+          <img [src]="badge" [alt]="club.name + ' badge'" referrerpolicy="no-referrer" (error)="failBadge(club.key)" />
+        } @else {
+          <span class="fn-badge-fallback">{{ initials(club.name) }}</span>
+        }
+        <span>{{ club.name }}</span>
+      </a>
+    }
+  </div>
+</section>
+
+@if (catalogStatus() === 'loading') {
+  <p class="fn-inline-status" role="status">Loading kit artwork…</p>
+}
+@if (catalogError(); as message) {
+  <p class="fn-inline-status" role="status">{{ message }}</p>
+}
+
+<section class="fn-block" aria-labelledby="featured-heading">
+  <div class="fn-block-head">
+    <h2 id="featured-heading">Most wanted</h2>
+    <a routerLink="/football-jerseys">View all</a>
+  </div>
+  <div class="fn-grid">
+    @for (product of featured(); track product.id) {
+      <app-football-product-card [product]="product" />
+    }
+  </div>
+</section>

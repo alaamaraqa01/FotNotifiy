@@ -1,0 +1,20 @@
+<a class="fn-skip" href="#content">Skip to content</a>
+<div class="fn-announce">
+  <p>Football Jerseys uses demo prices and stock. Kit artwork and match scores are loaded from live APIs.</p>
+</div>
+<header class="fn-header">
+  <a class="fn-logo" routerLink="/">FotNotify</a>
+  <nav class="fn-nav" aria-label="Shop">
+    <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">New in</a>
+    <a routerLink="/football-jerseys" routerLinkActive="is-active">Football Jerseys</a>
+    <a routerLink="/matches" routerLinkActive="is-active">Matches</a>
+  </nav>
+  <a
+  class="fn-bag"
+  routerLink="/cart"
+  [attr.aria-label]="'Shopping bag, ' + cart.count() + (cart.count() === 1 ? ' item' : ' items')"
+>
+    <span>Bag</span>
+    <strong>{{ cart.count() }}</strong>
+  </a>
+</header>

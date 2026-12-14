@@ -1,0 +1,57 @@
+<article class="fn-card">
+  <a class="fn-card-media" [routerLink]="['/product', product().id]">
+    @if (product().imageUrl; as imageUrl) {
+      @if (!imageFailed()) {
+        <img
+          [src]="imageUrl"
+          [alt]="product().name + ' kit artwork'"
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
+          (error)="onImageError()"
+        />
+      } @else {
+        <div class="fn-kit-fallback">
+          <strong>{{ initials(product().clubName) }}</strong>
+          <span>Kit image unavailable</span>
+        </div>
+      }
+    } @else {
+      <div class="fn-kit-fallback">
+        <strong>{{ initials(product().clubName) }}</strong>
+        <span>Kit image unavailable</span>
+      </div>
+    }
+  </a>
+  <div class="fn-card-body">
+    <p class="fn-card-club">{{ product().clubName }}</p>
+    <a class="fn-card-name" [routerLink]="['/product', product().id]">{{ product().name }}</a>
+    <p class="fn-price">{{ formatMoney(product().price) }} <span>Demo price</span></p>
+    <p class="fn-rating">
+      <span class="fn-stars" [attr.aria-label]="product().rating + ' out of 5, demo rating'">
+        @for (star of stars; track star) {
+          <span [class.is-on]="star <= rounded()">★</span>
+        }
+      </span>
+      <span>{{ product().rating.toFixed(1) }} demo</span>
+    </p>
+    <div class="fn-sizes" role="group" aria-label="Sizes">
+      @for (size of product().sizes; track size) {
+        <button
+          type="button"
+          [class.is-selected]="selected() === size"
+          [disabled]="stockFor(size) === 0"
+          (click)="choose(size)"
+        >
+          {{ size }}
+        </button>
+      }
+    </div>
+    <button class="fn-add" type="button" [disabled]="!canAdd()" (click)="add()">
+      {{ addLabel() }}
+    </button>
+    @if (note()) {
+      <p class="fn-note" role="status">{{ note() }}</p>
+    }
+  </div>
+</article>

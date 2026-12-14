@@ -1,0 +1,69 @@
+<section class="fn-banner">
+  <p class="fn-kicker">Category</p>
+  <h1>Football Jerseys</h1>
+  <p>
+    Home and away kits for ten clubs. Shirt artwork comes from TheSportsDB. Prices, ratings, and stock are a demo catalog,
+    not a live shop feed.
+  </p>
+</section>
+
+@if (status() === 'loading') {
+  <p class="fn-inline-status" role="status">Loading kit artwork…</p>
+}
+@if (error(); as message) {
+  <div class="fn-banner-note" role="status">
+    <p>{{ message }}</p>
+    <button type="button" (click)="reloadArtwork()">Try again</button>
+  </div>
+} @else if (stale()) {
+  <p class="fn-inline-status">Showing saved kit artwork.</p>
+}
+@if (status() === 'ready' && missingArtwork() > 0) {
+  <p class="fn-inline-status">{{ missingArtwork() }} jerseys have no kit image from TheSportsDB. Those cards use a labeled fallback.</p>
+}
+
+<div class="fn-filters">
+  <div class="fn-chips" role="group" aria-label="Filter by club">
+    <button type="button" [class.is-on]="club() === 'all'" (click)="selectClub('all')">All clubs</button>
+    @for (item of clubs; track item.key) {
+      <button type="button" [class.is-on]="club() === item.key" (click)="selectClub(item.key)">{{ item.name }}</button>
+    }
+  </div>
+  <div class="fn-chips" role="group" aria-label="Filter by size">
+    <button type="button" [class.is-on]="size() === 'all'" (click)="selectSize('all')">All sizes</button>
+    @for (item of sizes; track item) {
+      <button type="button" [class.is-on]="size() === item" (click)="selectSize(item)">{{ item }}</button>
+    }
+  </div>
+  <div class="fn-filter-row">
+    <div class="fn-chips" role="group" aria-label="Filter by demo price">
+      <button type="button" [class.is-on]="price() === 'all'" (click)="selectPrice('all')">Any price</button>
+      <button type="button" [class.is-on]="price() === 'under-60'" (click)="selectPrice('under-60')">Under $60</button>
+      <button type="button" [class.is-on]="price() === '60-65'" (click)="selectPrice('60-65')">$60–$65</button>
+      <button type="button" [class.is-on]="price() === 'over-65'" (click)="selectPrice('over-65')">Over $65</button>
+    </div>
+    <label class="fn-sort">
+      Sort
+      <select [value]="sort()" (change)="selectSort($event)">
+        <option value="popularity">Popularity</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<p class="fn-count">{{ visible().length }} {{ visible().length === 1 ? 'jersey' : 'jerseys' }}</p>
+
+@if (visible().length === 0) {
+  <div class="fn-empty">
+    <p>No jerseys match these filters.</p>
+    <button type="button" (click)="clearFilters()">Clear filters</button>
+  </div>
+} @else {
+  <div class="fn-grid">
+    @for (product of visible(); track product.id) {
+      <app-football-product-card [product]="product" />
+    }
+  </div>
+}

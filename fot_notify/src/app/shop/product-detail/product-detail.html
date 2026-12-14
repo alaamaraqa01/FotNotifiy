@@ -1,0 +1,70 @@
+<a class="fn-back" routerLink="/football-jerseys">Back to Football Jerseys</a>
+
+@if (product(); as item) {
+  <article class="fn-detail">
+    <div class="fn-detail-media">
+      @if (item.imageUrl; as imageUrl) {
+        @if (!imageFailed()) {
+          <img
+            [src]="imageUrl"
+            [alt]="item.name + ' kit artwork'"
+            referrerpolicy="no-referrer"
+            (error)="onImageError()"
+          />
+        } @else {
+          <div class="fn-kit-fallback is-large">
+            <strong>{{ initials(item.clubName) }}</strong>
+            <span>Kit image unavailable</span>
+          </div>
+        }
+      } @else {
+        <div class="fn-kit-fallback is-large">
+          <strong>{{ initials(item.clubName) }}</strong>
+          <span>Kit image unavailable</span>
+        </div>
+      }
+    </div>
+    <div>
+      <p class="fn-kicker">{{ item.clubName }}</p>
+      <h1>{{ item.name }}</h1>
+      <p class="fn-price fn-price-lg">{{ formatMoney(item.price) }} <span>Demo price</span></p>
+      <p class="fn-rating">
+        <span class="fn-stars" [attr.aria-label]="item.rating + ' out of 5, demo rating'">
+          @for (star of stars; track star) {
+            <span [class.is-on]="star <= rounded()">★</span>
+          }
+        </span>
+        <span>{{ item.rating.toFixed(1) }} demo rating</span>
+      </p>
+      @if (item.imageSeason) {
+        <p class="fn-muted">Artwork season {{ item.imageSeason }} from TheSportsDB.</p>
+      }
+      <p class="fn-muted">
+        This jersey is part of the demo catalog. The price, rating, and size stock are sample values for the shopping bag.
+      </p>
+      <div class="fn-sizes" role="group" aria-label="Sizes">
+        @for (size of item.sizes; track size) {
+          <button
+            type="button"
+            [class.is-selected]="selected() === size"
+            [disabled]="stockFor(size) === 0"
+            (click)="choose(size)"
+          >
+            {{ size }}
+          </button>
+        }
+      </div>
+      <button class="fn-add fn-add-wide" type="button" [disabled]="!canAdd()" (click)="add()">Add to bag</button>
+      @if (note()) {
+        <p class="fn-note" role="status">{{ note() }} <a routerLink="/cart">View bag</a></p>
+      }
+    </div>
+  </article>
+} @else if (status() === 'loading' || status() === 'idle') {
+  <p class="fn-inline-status" role="status">Loading jersey…</p>
+} @else {
+  <div class="fn-empty">
+    <p>This jersey is not in the demo catalog.</p>
+    <a class="fn-btn" routerLink="/football-jerseys">Browse jerseys</a>
+  </div>
+}

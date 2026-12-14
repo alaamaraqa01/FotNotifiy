@@ -1,0 +1,39 @@
+<section class="fn-scoreboard" aria-label="Football scores">
+  <div class="fn-score-head">
+    <div>
+      <p class="fn-kicker">OpenLigaDB</p>
+      <h2>Football scores</h2>
+    </div>
+    <div class="fn-score-meta">
+      @if (football.matchUpdatedAt(); as updated) {
+        <p>Updated {{ formatUpdated(updated) }}@if (football.matchStale()) { · saved data }</p>
+      }
+      <a routerLink="/matches">View all matches</a>
+    </div>
+  </div>
+
+  @if (football.matchError(); as message) {
+    <p class="fn-score-alert" role="status">{{ message }}</p>
+  }
+
+  @if (football.matchStatus() === 'loading' && football.scoreboard().length === 0) {
+    <div class="fn-score-row" aria-hidden="true">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="fn-score-skeleton"></div>
+      }
+    </div>
+  } @else if (football.matchStatus() === 'error' && football.scoreboard().length === 0) {
+    <div class="fn-score-empty">
+      <p>Scores are unavailable right now.</p>
+      <button type="button" (click)="football.reloadMatches()">Try again</button>
+    </div>
+  } @else if (football.scoreboard().length === 0) {
+    <p class="fn-score-empty">No matches are available for the current season.</p>
+  } @else {
+    <div class="fn-score-row">
+      @for (match of football.scoreboard(); track match.id) {
+        <app-football-match-card [match]="match" />
+      }
+    </div>
+  }
+</section>

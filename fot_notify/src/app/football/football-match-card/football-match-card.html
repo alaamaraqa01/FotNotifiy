@@ -1,0 +1,47 @@
+<a class="fn-match" [routerLink]="['/matches', match().id]">
+  <div class="fn-match-top">
+    <span class="fn-match-comp">{{ match().competition }}</span>
+    <span class="fn-status" [class.is-live]="match().status === 'LIVE'">
+      @if (match().status === 'LIVE') {
+        <span class="fn-live-dot" aria-hidden="true"></span>
+      }
+      {{ label() }}
+    </span>
+  </div>
+  <div class="fn-match-teams">
+    <span class="fn-side">
+      @if (match().homeLogo; as homeLogo) {
+        @if (!homeFailed()) {
+          <img [src]="homeLogo" [alt]="match().homeName + ' badge'" referrerpolicy="no-referrer" (error)="failHome()" />
+        } @else {
+          <span class="fn-badge-fallback" [attr.aria-label]="match().homeName + ', badge unavailable'">{{ initials(match().homeName) }}</span>
+        }
+      } @else {
+        <span class="fn-badge-fallback" [attr.aria-label]="match().homeName + ', badge unavailable'">{{ initials(match().homeName) }}</span>
+      }
+      <span>{{ match().homeName }}</span>
+    </span>
+    <span class="fn-scoreline">
+      @if (match().homeScore === null || match().awayScore === null) {
+        <span class="fn-vs">vs</span>
+      } @else {
+        <strong>{{ match().homeScore }}</strong>
+        <span>–</span>
+        <strong>{{ match().awayScore }}</strong>
+      }
+    </span>
+    <span class="fn-side is-away">
+      @if (match().awayLogo; as awayLogo) {
+        @if (!awayFailed()) {
+          <img [src]="awayLogo" [alt]="match().awayName + ' badge'" referrerpolicy="no-referrer" (error)="failAway()" />
+        } @else {
+          <span class="fn-badge-fallback" [attr.aria-label]="match().awayName + ', badge unavailable'">{{ initials(match().awayName) }}</span>
+        }
+      } @else {
+        <span class="fn-badge-fallback" [attr.aria-label]="match().awayName + ', badge unavailable'">{{ initials(match().awayName) }}</span>
+      }
+      <span>{{ match().awayName }}</span>
+    </span>
+  </div>
+  <p class="fn-match-time">{{ kickoff() }}</p>
+</a>
